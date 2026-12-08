@@ -1,0 +1,34 @@
+# Render Blueprint: Render > New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: construction-safety-monitoring
+    runtime: python
+    region: singapore          # closest Render region to India
+    plan: 1c-2g                # 1 CPU / 2 GB RAM. PyTorch + YOLO do NOT fit in 512 MB.
+    branch: main
+    autoDeploy: true
+    buildCommand: bash build.sh
+    startCommand: gunicorn app:app -c gunicorn.conf.py
+    healthCheckPath: /api/health
+    disk:                      # persistent disk: needs a paid plan
+      name: safety-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION    # Render's default is newer than the ML libraries support
+        value: "3.12"
+      - key: SAFETY_DATA_DIR   # database, uploads, evidence, reports, settings live on the disk
+        value: /var/data
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: MAX_VIDEO_SECONDS # keeps one visitor from blocking the CPU for everyone
+        value: "60"
+      - key: PRELOAD_MODELS
+        value: "1"
+      - key: WEB_THREADS
+        value: "4"
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      # Optional, add in the Render dashboard (Environment tab), never in git:
+      #   OPENAI_API_KEY        enables LLM-written recommendations
+      #   BASIC_AUTH_PASSWORD   password-protects the whole site (user: BASIC_AUTH_USER, default "admin")
