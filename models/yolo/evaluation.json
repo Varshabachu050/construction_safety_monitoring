@@ -1,0 +1,81 @@
+{
+  "precision": 0.812,
+  "recall": 0.637,
+  "map50": 0.703,
+  "map50_95": 0.452,
+  "image_size": 640,
+  "per_class": {
+    "helmet": {
+      "precision": 0.88,
+      "recall": 0.769,
+      "map50": 0.814,
+      "map50_95": 0.601
+    },
+    "gloves": {
+      "precision": 0.845,
+      "recall": 0.744,
+      "map50": 0.79,
+      "map50_95": 0.551
+    },
+    "vest": {
+      "precision": 0.91,
+      "recall": 0.865,
+      "map50": 0.911,
+      "map50_95": 0.649
+    },
+    "boots": {
+      "precision": 0.795,
+      "recall": 0.599,
+      "map50": 0.702,
+      "map50_95": 0.468
+    },
+    "goggles": {
+      "precision": 0.788,
+      "recall": 0.842,
+      "map50": 0.869,
+      "map50_95": 0.471
+    },
+    "Person": {
+      "precision": 0.869,
+      "recall": 0.869,
+      "map50": 0.909,
+      "map50_95": 0.657
+    },
+    "no_helmet": {
+      "precision": 0.751,
+      "recall": 0.521,
+      "map50": 0.596,
+      "map50_95": 0.321
+    },
+    "no_goggle": {
+      "precision": 1.0,
+      "recall": 0.018,
+      "map50": 0.156,
+      "map50_95": 0.028
+    },
+    "no_gloves": {
+      "precision": 0.816,
+      "recall": 0.547,
+      "map50": 0.624,
+      "map50_95": 0.346
+    },
+    "no_boots": {
+      "precision": 0.656,
+      "recall": 0.635,
+      "map50": 0.678,
+      "map50_95": 0.521
+    },
+    "forklift": {
+      "precision": 0.576,
+      "recall": 0.74,
+      "map50": 0.718,
+      "map50_95": 0.434
+    },
+    "no_vest": {
+      "precision": 0.854,
+      "recall": 0.495,
+      "map50": 0.665,
+      "map50_95": 0.378
+    }
+  }
+}
