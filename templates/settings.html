@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<section class="card">
+  <h2>Detection</h2>
+  <form id="settingsForm" class="grid">
+    <label>Model weights (models/yolo)
+      <select name="model_file">{% for m in models %}<option {{ 'selected' if m == settings.model_file }}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Device <select name="device">
+      <option value="cpu" {{ 'selected' if settings.device == 'cpu' }}>CPU</option>
+      <option value="0" {{ 'selected' if settings.device == '0' }}>GPU 0</option></select></label>
+    {% for name, text, step in [
+      ('confidence', 'Detection confidence', '0.05'),
+      ('violation_confidence', 'Violation confidence', '0.05'),
+      ('image_size', 'Inference image size', '32'),
+      ('frame_stride', 'Analyse every Nth frame', '1'),
+      ('confirm_frames', 'Frames needed to confirm (of 10)', '1'),
+      ('repeat_gap_seconds', 'Repeat gap (seconds)', '0.5'),
+      ('proximity_ratio', 'Machinery proximity (x worker height)', '0.1')] %}
+    <label>{{ text }}<input type="number" name="{{ name }}" step="any" value="{{ settings[name] }}" required></label>
+    {% endfor %}
+    <div><button>Save settings</button> <span id="settingsMessage"></span></div>
+  </form>
+  {% if model_error %}<p class="error">Model could not be loaded: {{ model_error }}</p>
+  {% else %}<p class="hint">Classes in the selected model: {{ labels|join(', ') }}.
+    {% if 'no_helmet' not in labels %}<b>This model has no PPE classes, so helmet and vest checks will not run.</b>{% endif %}</p>{% endif %}
+  <p class="hint">Proximity is measured in image pixels, not metres. LLM: {{ 'API key configured' if llm_ready else 'not configured, template advice is used' }} (set in .env).</p>
+</section>
+
+<section class="card">
+  <h2>Restricted zones</h2>
+  <p class="hint">Pick a background from the same camera, click at least three corners, name the zone and save.</p>
+  <div class="row">
+    <label>Uploaded file <select id="zoneSource"><option value="">Choose</option>
+      {% for m in media %}<option value="{{ m.id }}">{{ m.id }} - {{ m.original_name }}</option>{% endfor %}</select></label>
+    <label>or an image from this computer <input type="file" id="zoneImage" accept="image/*"></label>
+  </div>
+  <canvas id="zoneCanvas" width="960" height="540"></canvas>
+  <div class="row">
+    <label>Zone name <input id="zoneName" maxlength="50"></label>
+    <button id="saveZone">Save zone</button>
+    <button id="clearZone" class="secondary">Clear points</button>
+    <span id="zoneMessage" class="error"></span>
+  </div>
+  <label>Or type points as fractions of width and height
+    <input id="zonePoints" placeholder="0.1,0.5 0.5,0.5 0.5,0.95 0.1,0.95"></label>
+  <ul id="zoneList"></ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/settings.js') }}"></script>{% endblock %}

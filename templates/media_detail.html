@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import incident_table %}
+{% block title %}{{ media.original_name }}{% endblock %}
+{% block content %}
+<h1>{{ media.original_name }}</h1>
+<p class="subtitle">Uploaded {{ media.created_at }} · model {{ media.model_file or 'pending' }}</p>
+
+{% if media.status in ('queued', 'processing') %}
+<section class="card" data-job="{{ media.id }}" data-reload="1">
+  <p>Status: <span class="job-status">{{ media.status }} {{ media.progress }}%</span></p>
+  <progress max="100" value="{{ media.progress }}"></progress>
+  <p class="hint">You can leave this page. Processing continues in the background.</p>
+</section>
+{% elif media.status == 'failed' %}
+<section class="card"><p class="error">Analysis failed: {{ media.error }}</p></section>
+{% else %}
+<section class="card">
+  {% if media.media_type == 'video' %}
+  <video controls preload="metadata" src="/media/results/{{ media.result_name }}"></video>
+  <p class="hint">{{ media.duration_seconds }} s, {{ media.frames_processed }} frames analysed.</p>
+  {% else %}
+  <img class="result" src="/media/results/{{ media.result_name }}" alt="Annotated detection result">
+  {% endif %}
+  <p><a href="/results?video_id={{ media.id }}">See all detections</a></p>
+  <form method="post" action="/reports/create" class="row">
+    <input type="hidden" name="video_id" value="{{ media.id }}">
+    <button name="format" value="pdf">PDF report</button>
+    <button name="format" value="csv" class="secondary">CSV report</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Workers ({{ workers|length }})</h2>
+  {% include "worker_table.html" %}
+</section>
+<section class="card">
+  <h2>Incidents ({{ incidents|length }})</h2>
+  {{ incident_table(incidents, violation_names) }}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Worker Tracking{% endblock %}
+{% block content %}
+<h1>Worker Tracking</h1>
+<p class="subtitle">Tracking IDs are assigned by ByteTrack and are only valid inside one video.
+They do not identify a person, and a worker who is hidden for long may get a new ID.
+For images the number is only the left-to-right order. Numbers can skip because ByteTrack also numbers short-lived tracks.</p>
+<section class="card">{% include "worker_table.html" %}</section>
+{% endblock %}

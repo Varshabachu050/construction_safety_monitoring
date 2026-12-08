@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import incident_table, value %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="subtitle">{{ project_title }}</p>
+<div class="stats">
+  <div class="stat"><span>Workers detected</span><b>{{ stats.workers }}</b></div>
+  <div class="stat"><span>Safety incidents</span><b>{{ stats.incidents }}</b></div>
+  <div class="stat"><span>Helmet violations</span><b>{{ stats.helmet_violations }}</b></div>
+  <div class="stat"><span>Vest violations</span><b>{{ stats.vest_violations }}</b></div>
+  <div class="stat"><span>Restricted-zone violations</span><b>{{ stats.zone_violations }}</b></div>
+  <div class="stat"><span>PPE compliance</span><b>{{ value(stats.compliance, '%') }}</b></div>
+  <div class="stat"><span>Critical incidents</span><b class="danger">{{ stats.critical }}</b></div>
+  <div class="stat"><span>Incidents per video minute</span><b>{{ value(stats.incidents_per_minute) }}</b></div>
+</div>
+{% include "charts.html" %}
+<section class="card">
+  <h2>Highest risk incidents</h2>
+  {{ incident_table(recent, violation_names) }}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

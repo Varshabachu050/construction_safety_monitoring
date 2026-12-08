@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Incident {{ item.id }}{% endblock %}
+{% block content %}
+<h1>Incident {{ item.id }}: {{ violation_names[item.violation_type] }}</h1>
+<p class="subtitle">{{ item.created_at }} · {{ item.original_name }} · worker #{{ item.track_id }}</p>
+<section class="card">
+  <p>{{ badge(item.category) }} Risk score <b>{{ item.score }}/100</b> ({{ item.method }})</p>
+  <p>Detection confidence {{ '%.2f'|format(item.confidence) }}
+     {% if item.media_type == 'video' %}· at {{ item.video_time }} s · occurrences {{ item.occurrences }}{% endif %}
+     {% if item.zone_name %}· zone {{ item.zone_name }}{% endif %}</p>
+  <p class="hint">{{ item.explanation }}</p>
+  {% if item.evidence_name %}<img class="result" src="/media/evidence/{{ item.evidence_name }}" alt="Evidence frame">{% endif %}
+</section>
+<section class="card">
+  <h2>Recommendation ({{ item.priority }})</h2>
+  <p>{{ item.summary }}</p>
+  <h3>Corrective actions</h3><ul>{% for a in corrective %}<li>{{ a }}</li>{% endfor %}</ul>
+  <h3>Preventive measures</h3><ul>{% for a in preventive %}<li>{{ a }}</li>{% endfor %}</ul>
+  <p class="hint">Source: {{ item.source }}</p>
+</section>
+<section class="card">
+  <h2>Supervisor review</h2>
+  <div class="row">
+    <label>Status
+      <select id="statusSelect" data-id="{{ item.id }}">
+        {% for s in ['open', 'resolved', 'false_alarm'] %}<option value="{{ s }}" {{ 'selected' if item.status == s }}>{{ s.replace('_', ' ') }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="secondary danger" data-delete="/api/incidents/{{ item.id }}" data-next="/incidents">Delete incident</button>
+  </div>
+  <form method="post" action="/reports/create" class="row">
+    <input type="hidden" name="id" value="{{ item.id }}">
+    <button name="format" value="pdf">PDF report</button>
+    <button name="format" value="csv" class="secondary">CSV report</button>
+  </form>
+</section>
+{% endblock %}

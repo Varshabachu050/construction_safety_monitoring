@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}AI Recommendations{% endblock %}
+{% block content %}
+<h1>AI Recommendations</h1>
+<p class="subtitle">Open incidents, highest risk first. Each card says whether an LLM or the built-in template wrote it.</p>
+{% for item in items %}
+<section class="card">
+  <h2>{{ badge(item.category) }} {{ violation_names[item.violation_type] }}, worker #{{ item.track_id }}</h2>
+  <p><b>{{ item.priority }}.</b> {{ item.summary }}</p>
+  <h3>Corrective actions</h3><ul>{% for a in item.actions %}<li>{{ a }}</li>{% endfor %}</ul>
+  <h3>Preventive measures</h3><ul>{% for a in item.measures %}<li>{{ a }}</li>{% endfor %}</ul>
+  <p class="hint">Source: {{ item.source }} · <a href="/incidents/{{ item.id }}">Incident {{ item.id }}</a></p>
+</section>
+{% else %}
+<section class="card"><p class="empty">No open incidents.</p></section>
+{% endfor %}
+{% endblock %}

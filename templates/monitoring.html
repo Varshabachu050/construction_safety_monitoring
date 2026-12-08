@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Video Monitoring{% endblock %}
+{% block content %}
+<h1>Video Monitoring</h1>
+<p class="subtitle">All uploaded videos and images with their processing status.</p>
+<section class="card">
+{% if media %}
+<div class="table-wrap"><table>
+  <tr><th>ID</th><th>File</th><th>Type</th><th>Uploaded</th><th>Status</th><th>Workers</th><th>Incidents</th><th></th></tr>
+  {% for m in media %}
+  <tr {% if m.status in ('queued', 'processing') %}data-job="{{ m.id }}"{% endif %}>
+    <td>{{ m.id }}</td><td>{{ m.original_name }}</td><td>{{ m.media_type }}</td>
+    <td>{{ m.created_at }}</td>
+    <td class="job-status">{{ m.status }}{% if m.status == 'processing' %} {{ m.progress }}%{% endif %}</td>
+    <td>{{ m.worker_count }}</td><td>{{ m.incident_count }}</td>
+    <td><a href="/monitoring/{{ m.id }}">Open</a>
+      <button class="link danger" data-delete="/api/videos/{{ m.id }}">Delete</button></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="empty">Nothing uploaded yet. <a href="/upload/video">Upload a video</a>.</p>
+{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>{% endblock %}

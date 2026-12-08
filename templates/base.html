@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} - Site Safety Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Site Safety Monitor<small>Construction risk analytics</small></div>
+    <nav>
+      {% set links = [
+        ('/', 'Dashboard'), ('/upload/video', 'Video Upload'), ('/upload/image', 'Image Upload'),
+        ('/monitoring', 'Video Monitoring'), ('/results', 'Detection Results'),
+        ('/workers', 'Worker Tracking'), ('/incidents', 'Safety Incidents'),
+        ('/analytics', 'Risk Analytics'), ('/recommendations', 'AI Recommendations'),
+        ('/notifications', 'Notifications'), ('/reports', 'Reports'), ('/settings', 'Settings')] %}
+      {% for href, text in links %}
+      <a href="{{ href }}" class="{{ 'active' if request.path == href or (href != '/' and request.path.startswith(href ~ '/')) }}">
+        {{ text }}{% if href == '/notifications' and unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

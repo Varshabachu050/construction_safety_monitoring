@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import value %}
+{% block title %}Risk Analytics{% endblock %}
+{% block content %}
+<h1>Risk Analytics</h1>
+<div class="stats">
+  <div class="stat"><span>Incidents</span><b>{{ stats.incidents }}</b></div>
+  <div class="stat"><span>Machinery proximity</span><b>{{ stats.proximity_violations }}</b></div>
+  <div class="stat"><span>PPE compliance</span><b>{{ value(stats.compliance, '%') }}</b></div>
+  <div class="stat"><span>Incidents per video minute</span><b>{{ value(stats.incidents_per_minute) }}</b></div>
+</div>
+{% include "charts.html" %}
+<section class="card">
+  <h2>How risk is calculated</h2>
+  <p>Categories: Low 0-24, Medium 25-49, High 50-74, Critical 75-100.</p>
+  <p>The rule score adds points for violation type, repeats, time in a restricted zone,
+     machinery proximity and worker history, then scales by detection confidence.
+     Each incident page shows its own breakdown.</p>
+  {% if model_metrics %}
+  <p class="notice">A Random Forest model is loaded. It was trained on <b>synthetic data</b>
+     (test accuracy {{ model_metrics.accuracy }}). That figure shows how well it copies the
+     rules, not how well it predicts real accidents.</p>
+  {% else %}
+  <p class="notice">No Random Forest model found, so the rule score is used.
+     Train it with <code>python -m risk_engine.risk_model</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

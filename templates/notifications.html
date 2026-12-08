@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Supervisor Notifications</h1>
+<section class="card">
+  {% for n in notifications %}
+  <div class="notification {{ 'read' if n.is_read }}">
+    {{ badge(n.level|title) }}
+    <div><a href="/incidents/{{ n.incident_id }}">{{ n.message }}</a><br><small>{{ n.created_at }}</small></div>
+    {% if not n.is_read %}<button class="secondary" data-read="{{ n.id }}">Mark read</button>{% endif %}
+  </div>
+  {% else %}
+  <p class="empty">No alerts. Alerts are created for High and Critical incidents.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% macro badge(category) %}<span class="badge {{ (category or '')|lower }}">{{ category or '-' }}</span>{% endmacro %}
+
+{% macro incident_table(incidents, names) %}
+{% if incidents %}
+<div class="table-wrap"><table>
+  <tr><th>ID</th><th>Date and time</th><th>Source</th><th>Worker</th><th>Violation</th>
+      <th>Confidence</th><th>Risk</th><th>Status</th><th></th></tr>
+  {% for i in incidents %}
+  <tr>
+    <td>{{ i.id }}</td><td>{{ i.created_at }}</td><td>{{ i.original_name }}</td>
+    <td>#{{ i.track_id }}</td><td>{{ names[i.violation_type] }}</td>
+    <td>{{ '%.2f'|format(i.confidence) }}</td>
+    <td>{{ badge(i.category) }} {{ i.score }}</td>
+    <td>{{ i.status.replace('_', ' ') }}</td>
+    <td><a href="/incidents/{{ i.id }}">View</a></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="empty">No incidents to show.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro value(number, suffix='') %}{{ '%s%s'|format(number, suffix) if number is not none else 'No data' }}{% endmacro %}

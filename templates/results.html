@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Detection Results{% endblock %}
+{% block content %}
+<h1>Detection Results</h1>
+<section class="card">
+  <form method="get" class="row">
+    <label>Source
+      <select name="video_id">
+        <option value="">All uploads</option>
+        {% for m in media %}<option value="{{ m.id }}" {{ 'selected' if m.id == video_id }}>{{ m.id }} - {{ m.original_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>Show</button>
+  </form>
+  {% if counts %}
+  <p>{% for c in counts %}<span class="badge">{{ c.label }}: {{ c.n }} (avg {{ '%.2f'|format(c.average) }})</span> {% endfor %}</p>
+  <p class="hint">These are box counts over all analysed frames, not numbers of people.</p>
+  {% endif %}
+</section>
+<section class="card">
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <tr><th>Source</th><th>Frame</th><th>Class</th><th>Worker</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr>
+    {% for d in rows %}
+    <tr><td>{{ d.original_name }}</td><td>{{ d.frame_number }}</td><td>{{ d.label }}</td>
+        <td>{{ '#%s'|format(d.track_id) if d.track_id else '-' }}</td>
+        <td>{{ '%.2f'|format(d.confidence) }}</td>
+        <td>{{ d.x1|int }}, {{ d.y1|int }}, {{ d.x2|int }}, {{ d.y2|int }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p>
+    {% if page > 1 %}<a href="?video_id={{ video_id or '' }}&page={{ page - 1 }}">Previous</a>{% endif %}
+    Page {{ page }}
+    {% if has_next %}<a href="?video_id={{ video_id or '' }}&page={{ page + 1 }}">Next</a>{% endif %}
+  </p>
+  {% else %}<p class="empty">No detections stored.</p>{% endif %}
+</section>
+{% endblock %}

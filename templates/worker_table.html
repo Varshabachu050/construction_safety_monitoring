@@ -1,0 +1,24 @@
+{% macro ppe(ok, missing) %}
+  {% if missing %}<span class="badge critical">missing in {{ missing }} frame(s)</span>
+  {% elif ok %}<span class="badge low">worn</span>
+  {% else %}<span class="badge">unknown</span>{% endif %}
+{% endmacro %}
+{% if workers %}
+<div class="table-wrap"><table>
+  <tr><th>Source</th><th>Tracking ID</th><th>First seen (s)</th><th>Last seen (s)</th>
+      <th>Frames</th><th>Helmet</th><th>Vest</th><th>Zone time (s)</th></tr>
+  {% for w in workers %}
+  <tr>
+    <td><a href="/monitoring/{{ w.video_id }}">{{ w.original_name or media.original_name }}</a></td>
+    <td>#{{ w.track_id }}</td>
+    <td>{{ '%.1f'|format(w.first_seen) }}</td><td>{{ '%.1f'|format(w.last_seen) }}</td>
+    <td>{{ w.frames_seen }}</td>
+    <td>{{ ppe(w.helmet_ok, w.helmet_missing) }}</td>
+    <td>{{ ppe(w.vest_ok, w.vest_missing) }}</td>
+    <td>{{ '%.1f'|format(w.zone_seconds) }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="empty">No workers recorded.</p>
+{% endif %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<section class="card">
+  <h2>New report</h2>
+  <form method="post" action="/reports/create" class="row">
+    <label>Source <select name="video_id"><option value="">All uploads</option>
+      {% for m in media %}<option value="{{ m.id }}">{{ m.id }} - {{ m.original_name }}</option>{% endfor %}</select></label>
+    <label>Risk <select name="category"><option value="">All</option>
+      {% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <button name="format" value="pdf">Download PDF</button>
+    <button name="format" value="csv" class="secondary">Download CSV</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Earlier reports</h2>
+  {% if files %}
+  <div class="table-wrap"><table>
+    <tr><th>Created</th><th>Format</th><th>File</th></tr>
+    {% for f in files %}<tr><td>{{ f.created_at }}</td><td>{{ f.report_type|upper }}</td>
+      <td><a href="/reports/download/{{ f.file_name }}">{{ f.file_name }}</a></td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="empty">No report files yet.</p>{% endif %}
+</section>
+{% endblock %}

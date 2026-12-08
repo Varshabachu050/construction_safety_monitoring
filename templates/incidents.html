@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import incident_table %}
+{% block title %}Safety Incidents{% endblock %}
+{% block content %}
+<h1>Safety Incidents</h1>
+<section class="card">
+  <form method="get" class="row">
+    <label>Risk <select name="category"><option value="">All</option>
+      {% for c in categories %}<option {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Violation <select name="violation_type"><option value="">All</option>
+      {% for key, name in violation_names.items() %}<option value="{{ key }}" {{ 'selected' if filters.violation_type == key }}>{{ name }}</option>{% endfor %}</select></label>
+    <label>Status <select name="status"><option value="">All</option>
+      {% for s in ['open', 'resolved', 'false_alarm'] %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s.replace('_', ' ') }}</option>{% endfor %}</select></label>
+    <button>Filter</button>
+  </form>
+  {{ incident_table(incidents, violation_names) }}
+</section>
+{% endblock %}
